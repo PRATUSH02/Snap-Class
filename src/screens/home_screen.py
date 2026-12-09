@@ -51,7 +51,7 @@ def home_screen():
             st.markdown("<div style='height: 25px;'></div>", unsafe_allow_html=True)
             st.markdown(
                 f'<img src="data:image/webp;base64,{teacher_img}" '
-                'width="145" height="105" style="display:block; margin-left:15px;object-fit:contain; position:relative; top:-1px;">',
+                'width="145" height="105" style="display:block; margin-left:15px;object-fit:contain; position:relative; top:-2px;">',
                 unsafe_allow_html=True
             )
             
