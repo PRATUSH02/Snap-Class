@@ -154,7 +154,7 @@ def share_subject_dialog(class_join_id):
             }
         </style>
     """)
-    app_domain = "SnapClass.streamlit.app"
+    app_domain = "snapclass-get.streamlit.app"
     join_url = f"{app_domain}/?class-join-id={class_join_id}"
 
     qr = segno.make(join_url)
