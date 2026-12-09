@@ -1,12 +1,33 @@
+
+# Streamlit secrets
 .streamlit/
 
+# Environment variables and secrets
 .env
-.vscode
+.env.*
+!.env.example
 
-*.pyc
-__pyache__/
+# IDE settings
+.vscode/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Operating system files
 .DS_Store
+Thumbs.db
 
+# Virtual environment
 venv/
+.venv/
 
+# Build files
 dist/
+build/
+*.egg-info/
+
+# Test and coverage cache
+.pytest_cache/
+.coverage
+htmlcov/

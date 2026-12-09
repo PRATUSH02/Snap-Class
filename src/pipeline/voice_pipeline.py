@@ -4,11 +4,12 @@ import io
 import librosa
 import streamlit as st
 
+
+
 @st.cache_resource
 def load_voice_encoder():
 
     return VoiceEncoder()
-
 
 def get_voice_embedding(audio_bytes):
     
@@ -19,8 +20,8 @@ def get_voice_embedding(audio_bytes):
         wav = preprocess_wav(audio)
         embedding = encoder.embed_utterance(wav)
         return embedding.tolist()
-    except Exception as e:
-        st.error('Voice recog error')
+    except Exception:
+        st.error("Unable to process voice recording. Please record your voice again.")
         return None
     
 def identify_speaker(new_embedding, candidates_dict, threshold=0.65):
@@ -62,7 +63,6 @@ def process_bulk_audio(audio_bytes, candidates_dict, threshold=0.65):
             wav = preprocess_wav(segment_audio)
             embedding = encoder.embed_utterance(wav)
 
-
             sid, score = identify_speaker(embedding, candidates_dict, threshold)
 
             if sid:
@@ -70,6 +70,8 @@ def process_bulk_audio(audio_bytes, candidates_dict, threshold=0.65):
                     identified_results[sid] = score
 
         return identified_results
-    except Exception as e:
-        st.error('Bulk process error')
+    
+    except Exception:
+        
+        st.error("Unable to analyze the audio recording. Please try recording again.")
         return {}

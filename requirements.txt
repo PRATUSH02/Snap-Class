@@ -1,4 +1,6 @@
-# Utilitties
+streamlit==1.66.0
+
+# Utilities
 numpy
 pandas
 
@@ -15,8 +17,6 @@ bcrypt
 
 segno
 pillow
-
-streamlit
 
 librosa
 resemblyzer

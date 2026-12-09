@@ -5,11 +5,16 @@ import datetime
 import pandas as pd
 from src.components.dialog_attendance_result import show_attendance_result
 
+
+
 @st.dialog('Voice Attendance')
 def voice_attendance_dialog(selected_subject_id):
-    st.write('Record audio of students saying I am present . Then AI will recognize the students')
     
-    audio_data = None
+    if st.session_state.get('voice_attendance_subject_id') != selected_subject_id:
+        st.session_state.voice_attendance_results = None
+        st.session_state.voice_attendance_subject_id = selected_subject_id
+    
+    st.info("Record classroom audio while students say a short phrase, such as 'I am present'. AI will identify enrolled students from their voices.")    
     audio_data = st.audio_input("Record Classroom audio")
     
     if st.button('Analyze Audio',width='stretch',type='primary'):
@@ -18,13 +23,13 @@ def voice_attendance_dialog(selected_subject_id):
             st.warning("Please record audio first.")
             return
         
-        with st.spinner('Processing audio data'):
+        with st.spinner('Analyzing voice recordings and identifying students...'):
             
             enrolled_res = supabase.table('subject_students').select("*, students(*)").eq('subject_id',selected_subject_id ).execute()
             enrolled_students = enrolled_res.data
             
             if not enrolled_students:
-                st.warning('No students enrolled in this course')
+                st.warning('No students are enrolled in this course')
                 return
             
             candidates_dict = {
@@ -33,7 +38,7 @@ def voice_attendance_dialog(selected_subject_id):
             }
             
             if not candidates_dict:
-                st.error('No enrilled students have voice registerd')
+                st.warning("None of the enrolled students have registered their voice yet.")
                 return
             
             audio_bytes = audio_data.read()

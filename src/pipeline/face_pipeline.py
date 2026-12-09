@@ -5,6 +5,8 @@ from sklearn.svm import SVC
 import streamlit as st
 from src.database.db import get_all_students
 
+
+
 @st.cache_resource
 def load_dlib_models():
     
@@ -34,9 +36,9 @@ def get_face_embeddings(image_np):
         encodings.append(np.array(face_descriptor))
     return encodings
 
-@st.cache_resource
-
+@st.cache_resource(show_spinner=False)
 def get_trained_model():
+    
     X = []
     y = []
 
@@ -64,7 +66,8 @@ def get_trained_model():
     return {'clf': clf, 'X':X, "y":y}
 
 def train_classifier():
-    st.cache_resource.clear()
+    
+    get_trained_model.clear()
     model_data = get_trained_model()
     return bool(model_data)
 

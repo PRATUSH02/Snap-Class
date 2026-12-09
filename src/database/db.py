@@ -1,6 +1,8 @@
 from src.database.config import supabase
 import bcrypt
 
+
+
 def hash_pass(pwd):
     
     return bcrypt.hashpw(pwd.encode(), bcrypt.gensalt()).decode()
@@ -9,18 +11,10 @@ def check_pass(pwd, hashed):
     
     return bcrypt.checkpw(pwd.encode(), hashed.encode())
 
-
 def check_teacher_exists(username):
     
-    # Check for unique username, returns false when username is already taken
     response = supabase.table("teachers").select("username").eq("username", username).execute()
     return len(response.data) > 0 
-
-# def create_teacher(username, password, name):
-
-#     data = { "username" : username, "password": hash_pass(password), "name": name}
-#     response = supabase.table("teachers").insert(data).execute()
-#     return response.data
 
 def create_teacher(username, password, name):
 
@@ -30,7 +24,7 @@ def create_teacher(username, password, name):
         "name": name
     }
 
-    response = supabase.table("teachers").insert(
+    supabase.table("teachers").insert(
         data,
         returning="minimal"
     ).execute()
@@ -52,20 +46,31 @@ def get_all_students():
 
 def create_student(new_name, face_embedding=None, voice_embedding=None):
     data = {'name': new_name, 'face_embedding':face_embedding, "voice_embedding": voice_embedding}
-    response = supabase.table('students').insert(data).execute()
-    return response.data
-
-# def create_subject(subject_code , name , section , teacher_id):
-#     data = {
-#         "subject_code":subject_code ,
-#         "name":name,
-#         "section":section,
-#         "teacher_id":teacher_id
-#     }
-#     responce = supabase.table("subjects").insert(data).execute()
-#     return responce.data
+    return supabase.table('students').insert(data).execute().data
 
 def create_subject(subject_code, name, section, teacher_id):
+
+    existing_subjects = (
+        supabase.table("subjects")
+        .select("subject_code, name, section")
+        .eq("teacher_id", teacher_id)
+        .execute()
+    )
+
+    matching_subjects = [
+        subject for subject in existing_subjects.data
+        if (
+            subject["subject_code"] == subject_code
+            or subject["name"].strip().lower() == name.strip().lower()
+        )
+    ]
+
+    if matching_subjects:
+        existing_sections = list(dict.fromkeys(
+            subject["section"] for subject in matching_subjects
+        ))
+        return False, existing_sections
+
     data = {
         "subject_code": subject_code,
         "name": name,
@@ -73,19 +78,16 @@ def create_subject(subject_code, name, section, teacher_id):
         "teacher_id": teacher_id
     }
 
-    response = supabase.table("subjects").insert(
-        data,
-        returning="minimal"
+    supabase.table("subjects").insert(
+        data, returning="minimal"
     ).execute()
 
-    return True
-
+    return True, []
 
 
 def get_teacher_subjects(teacher_id):
     response = supabase.table('subjects').select("*, subject_students(count), attendance_logs(timestamp)").eq("teacher_id", teacher_id).execute()
     subjects = response.data
-
 
     for sub in subjects:
         sub['total_students'] = sub.get("subject_students", [{}])[0].get('count', 0) if sub.get('subject_students') else 0
@@ -105,7 +107,7 @@ def enroll_student_to_subject(student_id, subject_id):
         'subject_id': subject_id
     }
 
-    response = supabase.table('subject_students').insert(
+    supabase.table('subject_students').insert(
         data,
         returning="minimal"
     ).execute()
@@ -113,24 +115,63 @@ def enroll_student_to_subject(student_id, subject_id):
     return True
 
 def unenroll_student_to_subject(student_id, subject_id):
-    responce = supabase.table('subject_students').delete().eq('student_id',student_id).eq('subject_id',subject_id).execute()
-    return responce.data
+    
+    return (
+        supabase.table('subject_students')
+        .delete()
+        .eq('student_id', student_id)
+        .eq('subject_id', subject_id)
+        .execute()
+        .data
+    )
 
 def get_student_subject(student_id):
-    responce = supabase.table('subject_students').select('* , subjects(*)').eq('student_id',student_id).execute()
-    return responce.data
-
+    
+    return (
+        supabase.table('subject_students')
+        .select('*, subjects(*)')
+        .eq('student_id', student_id)
+        .execute()
+        .data
+    )
+    
 def get_student_attendance(student_id):
-    responce = supabase.table('attendance_logs').select('* , subjects(*)').eq('student_id',student_id).execute()
-    return responce.data
+    
+    response = (
+        supabase.table('attendance_logs')
+        .select('*, subjects(*)')
+        .eq('student_id', student_id)
+        .execute()
+    )
+    return response.data
 
-# def create_attendance(logs):
-#     responce = supabase.table('attendance_logs').insert(logs).execute()
-#     return responce.data
+def get_subject_class_counts(subject_ids):
+
+    if not subject_ids:
+        return {}
+
+    response = supabase.table('attendance_logs').select(
+        'subject_id, timestamp'
+    ).in_('subject_id', subject_ids).execute()
+
+    session_map = {}
+
+    for log in response.data:
+        sid = log['subject_id']
+
+        if sid not in session_map:
+            session_map[sid] = set()
+
+        session_map[sid].add(log['timestamp'])
+
+    return {
+        sid: len(timestamps)
+        for sid, timestamps in session_map.items()
+    }
 
 def create_attendance(logs):
 
-    response = supabase.table('attendance_logs').insert(
+    supabase.table('attendance_logs').insert(
         logs,
         returning="minimal"
     ).execute()
@@ -139,5 +180,26 @@ def create_attendance(logs):
 
 def get_attendance_for_teacher(teacher_id):
     
-    responce = supabase.table('attendance_logs').select("*,subjects!inner(*)").eq('subjects.teacher_id',teacher_id).execute()
-    return responce.data
+    response = (
+        supabase.table('attendance_logs')
+        .select('*, subjects!inner(*)')
+        .eq('subjects.teacher_id', teacher_id)
+        .execute()
+    )
+    return response.data
+
+def delete_subject(subject_id):
+
+    supabase.table("attendance_logs").delete().eq(
+        "subject_id", subject_id
+    ).execute()
+
+    supabase.table("subject_students").delete().eq(
+        "subject_id", subject_id
+    ).execute()
+
+    supabase.table("subjects").delete().eq(
+        "subject_id", subject_id
+    ).execute()
+
+    return True
