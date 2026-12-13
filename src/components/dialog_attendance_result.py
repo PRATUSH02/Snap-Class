@@ -14,10 +14,27 @@ def create_attendance_image(df):
     scale = 2
 
     def load_font(size, bold=False):
+
+        font_paths = (
+            [
+                "arialbd.ttf",
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+            ]
+            if bold else [
+                "arial.ttf",
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+            ]
+        )
+
+        for path in font_paths:
+            try:
+                return ImageFont.truetype(path, size * scale)
+            except OSError:
+                continue
+
         try:
-            path = "arialbd.ttf" if bold else "arial.ttf"
-            return ImageFont.truetype(path, size * scale)
-        except OSError:
+            return ImageFont.load_default(size=size * scale)
+        except TypeError:
             return ImageFont.load_default()
 
     font = load_font(20)

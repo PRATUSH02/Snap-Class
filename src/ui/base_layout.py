@@ -255,6 +255,46 @@ def style_base_layout():
                 50%  { background-position: 100% 50%; }
                 100% { background-position: 0% 50%; }
             }
-                                
+      
+            div[data-testid="stDialog"] {
+                background: transparent !important;
+                backdrop-filter: none !important;
+            }
+        
+            div[data-testid="stDialog"] .st-emotion-cache-16uxmws {
+                background-color: #FFFFFF !important;
+            }
+            
+            div[data-testid="stDialog"] h2[slot="title"] {
+                background-color: #FFFFFF !important;
+            }
+                        
+            div[data-rac][role="group"]:has(input[role="combobox"]) {
+                border: 1.5px solid #5865F2 !important;
+                border-radius: 8px !important;
+                box-sizing: border-box !important;
+            }
+
+
+            div[data-testid="stTextInputRootElement"] {
+                border: 1.5px solid #5865F2 !important;
+                border-radius: 8px !important;
+                box-sizing: border-box !important;
+            }
+
+
+            div[data-testid="stTextInputRootElement"] input[data-testid="stTextInputField"] {
+                border: none !important;
+                outline: none !important;
+                box-shadow: none !important;
+            }
+
+
+            div[data-testid="stTextInputRootElement"]:focus-within {
+                border: 1.5px solid #5865F2 !important;
+                outline: none !important;
+                box-shadow: none !important;
+            }
+
         </style>  
                 """,unsafe_allow_html=True)

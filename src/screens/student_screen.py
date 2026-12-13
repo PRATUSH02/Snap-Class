@@ -209,8 +209,7 @@ def student_screen():
             st.rerun()
 
     st.header('Login using FaceID', text_alignment='center')
-    st.space()
-    st.space()
+    st.divider()
     
     show_registration = False
     
