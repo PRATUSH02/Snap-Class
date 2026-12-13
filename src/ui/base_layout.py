@@ -14,7 +14,7 @@ def style_background_home():
             .stApp div[data-testid="stColumn"]:has(.st-key-student_card),
             .stApp div[data-testid="stColumn"]:has(.st-key-teacher_card) {
 
-                background: #FFFFFF !important;
+                background: #E0E3FF!important;
                 padding: 2.5rem !important;
                 border-radius: 5rem !important;
                 box-sizing: border-box !important;
@@ -270,14 +270,14 @@ def style_base_layout():
             }
                         
             div[data-rac][role="group"]:has(input[role="combobox"]) {
-                border: 1.5px solid #5865F2 !important;
+                border: 1px solid #A5ACF8 !important;
                 border-radius: 8px !important;
                 box-sizing: border-box !important;
             }
 
 
             div[data-testid="stTextInputRootElement"] {
-                border: 1.5px solid #5865F2 !important;
+                border: 1px solid #A5ACF8 !important;
                 border-radius: 8px !important;
                 box-sizing: border-box !important;
             }
@@ -291,7 +291,7 @@ def style_base_layout():
 
 
             div[data-testid="stTextInputRootElement"]:focus-within {
-                border: 1.5px solid #5865F2 !important;
+                border: 1px solid #A5ACF8 !important;
                 outline: none !important;
                 box-shadow: none !important;
             }
