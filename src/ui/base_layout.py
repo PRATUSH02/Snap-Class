@@ -85,7 +85,7 @@ def style_base_layout():
             /* Keep keyboard instruction visible with proper spacing */
             div[data-testid="InputInstructions"] {
                 display: block !important;
-                right: 4rem !important;
+                right: 2rem !important;
             }
 
             h1 {
